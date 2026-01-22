@@ -1,0 +1,81 @@
+var _g, _path, _path2, _g2, _defs;
+function _extends() { _extends = Object.assign ? Object.assign.bind() : function (target) { for (var i = 1; i < arguments.length; i++) { var source = arguments[i]; for (var key in source) { if (Object.prototype.hasOwnProperty.call(source, key)) { target[key] = source[key]; } } } return target; }; return _extends.apply(this, arguments); }
+import * as React from "react";
+function SvgCloseIcon(_ref, svgRef) {
+  let {
+    title,
+    titleId,
+    ...props
+  } = _ref;
+  return /*#__PURE__*/React.createElement("svg", _extends({
+    width: 64,
+    height: 64,
+    viewBox: "0 0 64 64",
+    fill: "none",
+    xmlns: "http://www.w3.org/2000/svg",
+    ref: svgRef,
+    "aria-labelledby": titleId
+  }, props), title ? /*#__PURE__*/React.createElement("title", {
+    id: titleId
+  }, title) : null, _g || (_g = /*#__PURE__*/React.createElement("g", {
+    filter: "url(#filter0_d_47_1650)"
+  }, /*#__PURE__*/React.createElement("circle", {
+    cx: 32,
+    cy: 28,
+    r: 28,
+    fill: "#8692A6"
+  }))), _path || (_path = /*#__PURE__*/React.createElement("path", {
+    d: "M26.0471 34.8414C26.4061 35.2004 26.9897 35.2004 27.3487 34.8414L32.4445 29.7456L37.5403 34.8414C37.8993 35.2004 38.4829 35.2004 38.8419 34.8414C39.2009 34.4824 39.2009 33.8988 38.8419 33.5399L33.7461 28.444L38.8419 23.3482C39.2009 22.9892 39.2009 22.4056 38.8419 22.0466C38.4829 21.6876 37.8993 21.6876 37.5403 22.0466L32.4445 27.1424L27.3487 22.0466C26.9897 21.6876 26.4061 21.6876 26.0471 22.0466C25.6881 22.4056 25.6881 22.9892 26.0471 23.3482L31.1429 28.444L26.0471 33.5399C25.6881 33.8988 25.6881 34.4824 26.0471 34.8414Z",
+    fill: "white"
+  })), /*#__PURE__*/React.createElement("mask", {
+    id: "mask0_47_1650",
+    style: {
+      maskType: "alpha"
+    },
+    maskUnits: "userSpaceOnUse",
+    x: 25,
+    y: 21,
+    width: 15,
+    height: 15
+  }, _path2 || (_path2 = /*#__PURE__*/React.createElement("path", {
+    d: "M26.0471 34.8414C26.4061 35.2004 26.9897 35.2004 27.3487 34.8414L32.4445 29.7456L37.5403 34.8414C37.8993 35.2004 38.4829 35.2004 38.8419 34.8414C39.2009 34.4824 39.2009 33.8988 38.8419 33.5399L33.7461 28.444L38.8419 23.3482C39.2009 22.9892 39.2009 22.4056 38.8419 22.0466C38.4829 21.6876 37.8993 21.6876 37.5403 22.0466L32.4445 27.1424L27.3487 22.0466C26.9897 21.6876 26.4061 21.6876 26.0471 22.0466C25.6881 22.4056 25.6881 22.9892 26.0471 23.3482L31.1429 28.444L26.0471 33.5399C25.6881 33.8988 25.6881 34.4824 26.0471 34.8414Z",
+    fill: "white"
+  }))), _g2 || (_g2 = /*#__PURE__*/React.createElement("g", {
+    mask: "url(#mask0_47_1650)"
+  })), _defs || (_defs = /*#__PURE__*/React.createElement("defs", null, /*#__PURE__*/React.createElement("filter", {
+    id: "filter0_d_47_1650",
+    x: 0,
+    y: 0,
+    width: 64,
+    height: 64,
+    filterUnits: "userSpaceOnUse",
+    colorInterpolationFilters: "sRGB"
+  }, /*#__PURE__*/React.createElement("feFlood", {
+    floodOpacity: 0,
+    result: "BackgroundImageFix"
+  }), /*#__PURE__*/React.createElement("feColorMatrix", {
+    in: "SourceAlpha",
+    type: "matrix",
+    values: "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0",
+    result: "hardAlpha"
+  }), /*#__PURE__*/React.createElement("feOffset", {
+    dy: 4
+  }), /*#__PURE__*/React.createElement("feGaussianBlur", {
+    stdDeviation: 2
+  }), /*#__PURE__*/React.createElement("feColorMatrix", {
+    type: "matrix",
+    values: "0 0 0 0 0.231373 0 0 0 0 0.231373 0 0 0 0 0.294118 0 0 0 0.27 0"
+  }), /*#__PURE__*/React.createElement("feBlend", {
+    mode: "normal",
+    in2: "BackgroundImageFix",
+    result: "effect1_dropShadow_47_1650"
+  }), /*#__PURE__*/React.createElement("feBlend", {
+    mode: "normal",
+    in: "SourceGraphic",
+    in2: "effect1_dropShadow_47_1650",
+    result: "shape"
+  })))));
+}
+const ForwardRef = /*#__PURE__*/React.forwardRef(SvgCloseIcon);
+export default __webpack_public_path__ + "static/media/close-icon.fc953179d7e33ca9599b020cd7eedd18.svg";
+export { ForwardRef as ReactComponent };

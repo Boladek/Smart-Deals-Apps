@@ -1,0 +1,36 @@
+var _g;
+function _extends() { _extends = Object.assign ? Object.assign.bind() : function (target) { for (var i = 1; i < arguments.length; i++) { var source = arguments[i]; for (var key in source) { if (Object.prototype.hasOwnProperty.call(source, key)) { target[key] = source[key]; } } } return target; }; return _extends.apply(this, arguments); }
+import * as React from "react";
+function SvgYoutubeLogo(_ref, svgRef) {
+  let {
+    title,
+    titleId,
+    ...props
+  } = _ref;
+  return /*#__PURE__*/React.createElement("svg", _extends({
+    xmlns: "http://www.w3.org/2000/svg",
+    viewBox: "0 0 28.87 28.87",
+    id: "youtube",
+    ref: svgRef,
+    "aria-labelledby": titleId
+  }, props), title ? /*#__PURE__*/React.createElement("title", {
+    id: titleId
+  }, title) : null, _g || (_g = /*#__PURE__*/React.createElement("g", {
+    "data-name": "Layer 2"
+  }, /*#__PURE__*/React.createElement("g", {
+    "data-name": "Layer 1"
+  }, /*#__PURE__*/React.createElement("rect", {
+    width: 28.87,
+    height: 28.87,
+    fill: "#fd3832",
+    rx: 6.48,
+    ry: 6.48
+  }), /*#__PURE__*/React.createElement("path", {
+    fill: "#fff",
+    fillRule: "evenodd",
+    d: "M8 19.77a1.88 1.88 0 0 1-1.24-1.21c-.54-1.48-.7-7.66.34-8.88A2 2 0 0 1 8.46 9c2.79-.3 11.41-.26 12.4.1a1.94 1.94 0 0 1 1.22 1.17c.59 1.53.61 7.09-.08 8.56a1.89 1.89 0 0 1-.87.88c-1.04.52-11.75.51-13.13.06zm4.43-2.9l5-2.6-5-2.62z"
+  })))));
+}
+const ForwardRef = /*#__PURE__*/React.forwardRef(SvgYoutubeLogo);
+export default __webpack_public_path__ + "static/media/youtube-logo.25c799797643716a89c94ca053de82bd.svg";
+export { ForwardRef as ReactComponent };

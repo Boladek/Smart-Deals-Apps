@@ -1,0 +1,41 @@
+var _g, _defs;
+function _extends() { _extends = Object.assign ? Object.assign.bind() : function (target) { for (var i = 1; i < arguments.length; i++) { var source = arguments[i]; for (var key in source) { if (Object.prototype.hasOwnProperty.call(source, key)) { target[key] = source[key]; } } } return target; }; return _extends.apply(this, arguments); }
+import * as React from "react";
+function SvgTwitterLogo(_ref, svgRef) {
+  let {
+    title,
+    titleId,
+    ...props
+  } = _ref;
+  return /*#__PURE__*/React.createElement("svg", _extends({
+    xmlns: "http://www.w3.org/2000/svg",
+    width: 512,
+    height: 512,
+    fill: "none",
+    viewBox: "0 0 512 512",
+    id: "twitter",
+    ref: svgRef,
+    "aria-labelledby": titleId
+  }, props), title ? /*#__PURE__*/React.createElement("title", {
+    id: titleId
+  }, title) : null, _g || (_g = /*#__PURE__*/React.createElement("g", {
+    clipPath: "url(#clip0_84_15698)"
+  }, /*#__PURE__*/React.createElement("rect", {
+    width: 512,
+    height: 512,
+    fill: "#fff",
+    rx: 60
+  }), /*#__PURE__*/React.createElement("path", {
+    fill: "#000",
+    d: "M355.904 100H408.832L293.2 232.16L429.232 412H322.72L239.296 302.928L143.84 412H90.8805L214.56 270.64L84.0645 100H193.28L268.688 199.696L355.904 100ZM337.328 380.32H366.656L177.344 130.016H145.872L337.328 380.32Z"
+  }))), _defs || (_defs = /*#__PURE__*/React.createElement("defs", null, /*#__PURE__*/React.createElement("clipPath", {
+    id: "clip0_84_15698"
+  }, /*#__PURE__*/React.createElement("rect", {
+    width: 512,
+    height: 512,
+    fill: "#fff"
+  })))));
+}
+const ForwardRef = /*#__PURE__*/React.forwardRef(SvgTwitterLogo);
+export default __webpack_public_path__ + "static/media/twitter-logo.48eb98d301da6f9ff3e6e5d6f97fe00a.svg";
+export { ForwardRef as ReactComponent };

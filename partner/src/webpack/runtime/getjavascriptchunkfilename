@@ -1,0 +1,5 @@
+// This function allow to reference async chunks
+__webpack_require__.u = (chunkId) => {
+	// return url for filenames based on template
+	return "static/js/" + chunkId + "." + {"4":"275f766f","8":"a5200345","168":"b1be3cc6","244":"72eea238","320":"be7e1cf4","364":"92da7c1d","432":"1cbb056c","474":"964d5d79","480":"0223ffe0","592":"547007a6","640":"696cc72b","756":"0aec2cd0","808":"1959497e","872":"d7a73870","884":"ad406c1a","916":"b7970efd"}[chunkId] + ".chunk.js";
+};
