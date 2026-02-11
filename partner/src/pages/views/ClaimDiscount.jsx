@@ -102,7 +102,6 @@ const buttonStyles = {
 const validationSchema = yup.object({
 	username: yup
 		.string("Please enter your username")
-		.min(3, "Username should be of minimum 3 characters length")
 		.required("Username is required"),
 });
 

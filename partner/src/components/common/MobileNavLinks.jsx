@@ -1,201 +1,185 @@
-// import { useDispatch } from "react-redux";
-// import { Link } from "react-router-dom";
-// import MenuItem from "@mui/material/MenuItem";
-
-// // import IconButton from "@mui/material/IconButton";
-// import Box from "@mui/material/Box";
-// import Typography from "@mui/material/Typography";
-// // import AccountCircle from "@mui/icons-material/AccountCircle";
-// // import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
-
-// import { logout as adminLogout } from "../../slices/authSlice";
-
-// import { mobileRoutes } from "../../utils/constants";
-
-// const MobileNavLinks = ({
-// 	// handleProfileClick,
-// 	isAuthenticated,
-// 	isDesktopCountryOpen,
-// 	setDesktopCountryAnchorEl,
-// 	logo,
-// 	toggleFlag,
-// }) => {
-// 	const dispatch = useDispatch();
-
-// 	return (
-// 		<div style={{ textAlign: "right" }}>
-// 			{isAuthenticated && (
-// 				<>
-// 					{mobileRoutes?.map((route) => (
-// 						<MenuItem
-// 							component={Link}
-// 							to={route.link}
-// 							key={route.link}
-// 							{...(route.name === "Help Center" ? { target: "_blank" } : {})}
-// 						>
-// 							<Typography
-// 								variant="body2"
-// 								component="div"
-// 								sx={{ textTransform: "capitalize" }}
-// 							>
-// 								{route.name}
-// 							</Typography>
-// 						</MenuItem>
-// 					))}
-// 					<MenuItem onClick={() => dispatch(adminLogout())}>
-// 						<Typography
-// 							variant="body2"
-// 							component="div"
-// 							sx={{ textTransform: "capitalize" }}
-// 						>
-// 							logout
-// 						</Typography>
-// 					</MenuItem>
-// 				</>
-// 			)}
-// 			<Box
-// 				sx={{
-// 					display: "flex",
-// 					justifyContent: "center",
-// 					mt: "1rem",
-// 				}}
-// 			>
-// 				<Box
-// 					sx={{ height: "2.3rem", width: "2.3rem" }}
-// 					id="country-selector-mobile"
-// 					aria-controls={
-// 						isDesktopCountryOpen ? "desktop-country-menu" : undefined
-// 					}
-// 					aria-haspopup="true"
-// 					aria-expanded={isDesktopCountryOpen ? "true" : undefined}
-// 					onClick={(event) => {
-// 						if (toggleFlag) {
-// 							setDesktopCountryAnchorEl(event.currentTarget);
-// 						}
-// 					}}
-// 				>
-// 					<img
-// 						src={logo}
-// 						alt="country flag"
-// 						height="100%"
-// 						width="100%"
-// 						style={{ objectFit: "cover", borderRadius: "50%" }}
-// 					/>
-// 				</Box>
-// 			</Box>
-// 		</div>
-// 	);
-// };
-
-// export default MobileNavLinks;
-
-
+import { useLocation, Link } from "react-router-dom";
 import { useDispatch } from "react-redux";
-import { Link } from "react-router-dom";
+import { styled } from "@mui/material/styles";
 import MenuItem from "@mui/material/MenuItem";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
-
 import { logout as adminLogout } from "../../slices/authSlice";
-import { mobileRoutes } from "../../utils/constants";
+import { Collapse } from "@mui/material";
+import ArrowDropDownOutlinedIcon from "@mui/icons-material/ArrowDropDownOutlined";
+import ArrowDropUpOutlinedIcon from "@mui/icons-material/ArrowDropUpOutlined";
+import Tooltip from "@mui/material/Tooltip";
+import ListItemButton from "@mui/material/ListItemButton";
+import ListItemIcon from "@mui/material/ListItemIcon";
+import ListItemText from "@mui/material/ListItemText";
+
+import config from "../../config";
+import DrawerItem from "../Layout/DrawerItem";
+import { useNavRoutes } from "../Layout/Navroutes";
+
+const { docsClient } = config().secrets;
+
+function isPathIn(item, pathname) {
+    if (!item) return false;
+    if (item.linkTo && pathname.startsWith(item.linkTo)) return true;
+    if (
+        Array.isArray(item.match) &&
+        item.match.some((m) => pathname.startsWith(m))
+    )
+        return true;
+    if (
+        Array.isArray(item.children) &&
+        item.children.some((c) => isPathIn(c, pathname))
+    )
+        return true;
+    return false;
+}
+
+function isActiveRoute(route, pathname) {
+    if (!route) return false;
+    if (
+        Array.isArray(route.match) &&
+        route.match.some((m) => pathname.startsWith(m))
+    )
+        return true;
+    if (route.linkTo && pathname.startsWith(route.linkTo)) return true;
+    return false;
+}
+
+const CollapibleContent = styled(Box)({
+    marginLeft: ".5rem",
+});
 
 const MobileNavLinks = ({
     isAuthenticated,
-    isDesktopCountryOpen,
-    setDesktopCountryAnchorEl,
-    logo,
-    toggleFlag,
-    handleMobileMenuClose, // ✅ add this
+
+    handleMobileMenuClose, // add this for closing the mobile menu
 }) => {
     const dispatch = useDispatch();
+    const location = useLocation();
+    const pathname = location.pathname;
 
     const handleRouteClick = () => {
-        handleMobileMenuClose?.();
+        handleMobileMenuClose?.(); // Close menu after route selection
     };
 
     const handleLogout = () => {
-        handleMobileMenuClose?.();
+        handleMobileMenuClose?.(); // Close menu after logout
         dispatch(adminLogout());
     };
 
-    const handleCountryClick = (event) => {
-        // ✅ close mobile menu first so menus don’t stack
-        handleMobileMenuClose?.();
-
-        if (toggleFlag) {
-            setDesktopCountryAnchorEl(event.currentTarget);
-        }
-    };
+    const { routes } = useNavRoutes(); // Get routes from the custom hook, if needed
 
     return (
-        <div style={{ textAlign: "right" }}>
+        <Box>
             {isAuthenticated && (
-                <>
-                    {mobileRoutes?.map((route) => (
-                        <MenuItem
-                            component={Link}
-                            to={route.link}
-                            key={route.link}
-                            onClick={handleRouteClick} // ✅ close on navigation
-                            {...(route.name === "Help Center"
-                                ? { target: "_blank" }
-                                : {})}
-                        >
-                            <Typography
-                                variant="body2"
-                                component="div"
-                                sx={{ textTransform: "capitalize" }}
-                            >
-                                {route.name}
-                            </Typography>
-                        </MenuItem>
-                    ))}
+                <div style={{ textAlign: "right" }}>
+                    {routes.map((route, idx) => {
+                        if (route.type === "item") {
+                            const active = isActiveRoute(route, pathname);
 
+                            return (
+                                <MenuItem
+                                    component={Link}
+                                    to={route.linkTo}
+                                    key={route.linkTo}
+                                    onClick={handleRouteClick}
+                                >
+                                    <Typography
+                                        variant="body2"
+                                        sx={{ textTransform: "capitalize" }}
+                                    >
+                                        {route.text}
+                                    </Typography>
+                                </MenuItem>
+                            );
+                        }
+
+                        if (route.type === "group") {
+                            const groupActive = isPathIn(route, pathname);
+
+                            return (
+                                <Box key={route.key}>
+                                    <Tooltip title={route.title}>
+                                        <ListItemButton
+                                            onClick={() =>
+                                                route.setCollapse(
+                                                    !route.collapseState,
+                                                )
+                                            }
+                                            sx={{
+                                                borderBottom:
+                                                    "1px solid rgba(0, 0, 0, 0.12)",
+                                                ...(groupActive && {
+                                                    bgcolor:
+                                                        "rgba(211, 47, 47, 0.08)",
+                                                    "& .MuiListItemText-primary":
+                                                        {
+                                                            color: "#d32f2f",
+                                                            fontWeight: 600,
+                                                        },
+                                                    "& .MuiListItemIcon-root": {
+                                                        color: "#d32f2f",
+                                                    },
+                                                }),
+                                            }}
+                                        >
+                                            <ListItemIcon>
+                                                <route.Icon />
+                                            </ListItemIcon>
+                                            <ListItemText
+                                                primary={route.title}
+                                            />
+                                            {route.collapseState ? (
+                                                <ArrowDropUpOutlinedIcon />
+                                            ) : (
+                                                <ArrowDropDownOutlinedIcon />
+                                            )}
+                                        </ListItemButton>
+                                    </Tooltip>
+
+                                    <Collapse
+                                        in={route.collapseState}
+                                        timeout="auto"
+                                        unmountOnExit
+                                    >
+                                        <CollapibleContent>
+                                            {route.children.map(
+                                                (child, cidx) => {
+                                                    return (
+                                                        <DrawerItem
+                                                            key={`${child.text}-${cidx}`}
+                                                            text={child.text}
+                                                            Icon={child.Icon}
+                                                            linkTo={
+                                                                child.linkTo
+                                                            }
+                                                            open={true}
+                                                            active={isActiveRoute(
+                                                                child,
+                                                                pathname,
+                                                            )}
+                                                        />
+                                                    );
+                                                },
+                                            )}
+                                        </CollapibleContent>
+                                    </Collapse>
+                                </Box>
+                            );
+                        }
+                    })}
                     <MenuItem onClick={handleLogout}>
                         <Typography
                             variant="body2"
-                            component="div"
                             sx={{ textTransform: "capitalize" }}
                         >
-                            logout
+                            Logout
                         </Typography>
                     </MenuItem>
-                </>
+                </div>
             )}
-
-            <Box
-                sx={{
-                    display: "flex",
-                    justifyContent: "center",
-                    mt: "1rem",
-                }}
-            >
-                <Box
-                    sx={{
-                        height: "2.3rem",
-                        width: "2.3rem",
-                        cursor: toggleFlag ? "pointer" : "default",
-                    }}
-                    id="country-selector-mobile"
-                    aria-controls={
-                        isDesktopCountryOpen
-                            ? "desktop-country-menu"
-                            : undefined
-                    }
-                    aria-haspopup="true"
-                    aria-expanded={isDesktopCountryOpen ? "true" : undefined}
-                    onClick={handleCountryClick}
-                >
-                    <img
-                        src={logo}
-                        alt="country flag"
-                        height="100%"
-                        width="100%"
-                        style={{ objectFit: "cover", borderRadius: "50%" }}
-                    />
-                </Box>
-            </Box>
-        </div>
+        </Box>
     );
 };
 

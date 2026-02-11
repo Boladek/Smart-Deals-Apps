@@ -3,10 +3,11 @@ const env = import.meta.env.VITE_APP_ENVIRONMENT || "development";
 let cache;
 
 const config = () => {
-	if (!cache) {
-		cache = Object.freeze({
+    if (!cache) {
+        cache = Object.freeze({
             env,
             secrets: {
+                isDev: import.meta.env.VITE_APP_ENVIRONMENT === "development",
                 apiHost:
                     import.meta.env.VITE_APP_ENVIRONMENT === "development"
                         ? "https://core-staging.smartdeals.com.ng"
@@ -35,10 +36,14 @@ const config = () => {
                     import.meta.env.VITE_APP_ENVIRONMENT === "development"
                         ? "https://app-staging.smartdeals.com.ng"
                         : "https://app.smartdeals.com.ng",
+                wssHost:
+                    import.meta.env.VITE_APP_ENVIRONMENT === "development"
+                        ? "https://socket-staging.smartdeals.com.ng"
+                        : "https://socket.smartdeals.com.ng",
             },
         });
-	}
-	return cache;
+    }
+    return cache;
 };
 
 export default config;

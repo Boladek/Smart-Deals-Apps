@@ -25,7 +25,6 @@ const fields = {
 const validationSchema = yup.object({
 	currentPassword: yup
 		.string("Please enter your password")
-		.min(7, "Password should be of minimum 7 characters length")
 		.matches(
 			specialCharacterCheck,
 			"Password should contain at least one special character"
@@ -38,7 +37,6 @@ const validationSchema = yup.object({
 		.required("Password is required"),
 	newPassword: yup
 		.string("Please enter your password")
-		.min(7, "Password should be of minimum 7 characters length")
 		.matches(
 			specialCharacterCheck,
 			"Password should contain at least one special character"
@@ -51,7 +49,6 @@ const validationSchema = yup.object({
 		.required("Password is required"),
 	confirmPassword: yup
 		.string("Please enter your password")
-		.min(7, "Password should be of minimum 7 characters length")
 		.matches(
 			specialCharacterCheck,
 			"Password should contain at least one special character"

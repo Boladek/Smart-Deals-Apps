@@ -1,4 +1,5 @@
 import { Navigate, Outlet, useNavigate } from "react-router-dom";
+import { WebSocketProvider } from "../../contexts/WebSocketContext";
 
 const ProtectedRoute = ({
     isAllowed,
@@ -7,18 +8,18 @@ const ProtectedRoute = ({
 }) => {
     const navigate = useNavigate();
 
-    // if (!isAllowed) {
-    //     // Pass the current route to the login component
-    //     return (
-    //         <Navigate
-    //             to={redirectPath}
-    //             state={{ from: navigate.location }}
-    //             replace
-    //         />
-    //     );
-    // }
+    if (!isAllowed) {
+        // Pass the current route to the login component
+        return (
+            <Navigate
+                to={redirectPath}
+                state={{ from: navigate.location }}
+                replace
+            />
+        );
+    }
 
-    return children || <Outlet />;
+    return <WebSocketProvider>{children || <Outlet />}</WebSocketProvider>;
 };
 
 export default ProtectedRoute;

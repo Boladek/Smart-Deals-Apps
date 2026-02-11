@@ -26,8 +26,16 @@ export const login = createAsyncThunk(
                 },
             });
 
-            if (sigma?.private_key)
+            // console.log(response);
+            if (response.data.data.accessToken) {
+                localStorage.setItem(
+                    "accessToken",
+                    response?.data?.data?.accessToken,
+                );
+            }
+            if (sigma?.data?.private_key) {
                 localStorage.setItem("sigma", sigma?.data?.private_key);
+            }
 
             return {
                 ...response.data,
@@ -74,7 +82,7 @@ const authSlice = createSlice({
             state.isAuthenticated = false;
             state.user = {};
             localStorage.clear();
-            window.location = "/";
+            window.location = "/partner-admin/login";
         },
         loginSuccess(state, action) {
             state.isProcessing = false;

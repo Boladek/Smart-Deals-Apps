@@ -1,5 +1,5 @@
-import React, { lazy, Suspense } from "react";
-import { Route, Routes, useLocation, Navigate } from "react-router-dom";
+import { lazy, Suspense } from "react";
+import { Route, Routes, useLocation, Navigate, Outlet } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { AnimatePresence } from "framer-motion";
 
@@ -8,6 +8,9 @@ import Loader from "../../components/common/FullSpinLoader";
 import ProtectedRoutes from "../../components/common/ProtectedRoutes";
 import Logout from "../../components/common/Logout";
 import Login from "../views/Login";
+import Transfer from "../views/Wallet/Transfer";
+import TransactionHistory from "../views/Wallet/TransactionHistory";
+// import AccountStatement from "../views/Wallet/AccountStatement";
 
 const NotFound = lazy(() => import("../views/NotFoundPage/NotFoundPage"));
 const ForgotPassword = lazy(() => import("../views/ForgotPassword"));
@@ -23,6 +26,7 @@ const CompleteDiscountClaim = lazy(() =>
 );
 const DiscountHistory = lazy(() => import("../views/DiscountHistory"));
 const Faq = lazy(() => import("../views/Faq"));
+const LandingPage = lazy(() => import("../views/LandingPage"));
 
 const BaseRoute = () => {
     const location = useLocation();
@@ -34,7 +38,6 @@ const BaseRoute = () => {
             location={location}
             key={location.pathname}
         >
-            {/* <ScrollToTop> */}
             <Routes>
                 <Route
                     path="/"
@@ -42,7 +45,7 @@ const BaseRoute = () => {
                         <Navigate
                             to={
                                 isAuthenticated
-                                    ? "/partner-admin"
+                                    ? "/partner-admin/wallet/transfer"
                                     : "/partner-admin/login"
                             }
                         />
@@ -50,11 +53,13 @@ const BaseRoute = () => {
                 />
                 <Route path="/partner-admin" element={<Layout />}>
                     <Route
-                        index
+                        path="dashboard"
                         element={
-                            <ProtectedRoutes isAllowed={isAuthenticated}>
-                                <ClaimDiscount />
-                            </ProtectedRoutes>
+                            <Suspense fallback={<Loader />}>
+                                <ProtectedRoutes isAllowed={isAuthenticated}>
+                                    <LandingPage />
+                                </ProtectedRoutes>
+                            </Suspense>
                         }
                     />
 
@@ -68,14 +73,7 @@ const BaseRoute = () => {
                         }
                     />
 
-                    <Route
-                        path="discount-claim"
-                        element={
-                            <Suspense fallback={<Loader />}>
-                                <ClaimDiscountLayout />
-                            </Suspense>
-                        }
-                    >
+                    <Route path="discount-claim" element={<Outlet />}>
                         <Route
                             index
                             element={
@@ -136,6 +134,53 @@ const BaseRoute = () => {
                                 </Suspense>
                             }
                         />
+                    </Route>
+
+                    <Route
+                        path="wallet"
+                        element={
+                            <Suspense fallback={<Loader />}>
+                                <SettingsLayout />
+                            </Suspense>
+                        }
+                    >
+                        <Route
+                            path="transfer"
+                            element={
+                                <Suspense fallback={<Loader />}>
+                                    <ProtectedRoutes
+                                        isAllowed={isAuthenticated}
+                                    >
+                                        <Transfer />
+                                    </ProtectedRoutes>
+                                </Suspense>
+                            }
+                        />
+                        <Route
+                            path="transaction-history"
+                            element={
+                                <Suspense fallback={<Loader />}>
+                                    <ProtectedRoutes
+                                        isAllowed={isAuthenticated}
+                                    >
+                                        <TransactionHistory />
+                                    </ProtectedRoutes>
+                                </Suspense>
+                            }
+                        />
+
+                        {/* <Route
+                            path="account-statement"
+                            element={
+                                <Suspense fallback={<Loader />}>
+                                    <ProtectedRoutes
+                                        isAllowed={isAuthenticated}
+                                    >
+                                        <AccountStatement />
+                                    </ProtectedRoutes>
+                                </Suspense>
+                            }
+                        /> */}
                     </Route>
 
                     <Route

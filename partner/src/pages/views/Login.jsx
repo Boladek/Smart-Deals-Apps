@@ -15,13 +15,7 @@ import {
 } from "../../components/common/muiComponents";
 import TextFieldComponent from "../../components/common/TextFieldComponent";
 import PasswordComponent from "../../components/common/PasswordComponent";
-import {
-    specialCharacterCheck,
-    digitCheck,
-    uppercaseCheck,
-    DEVICETYPE,
-    ROLES,
-} from "../../utils/constants";
+import { DEVICETYPE, ROLES } from "../../utils/constants";
 import { showSuccessToast, showErrorToast } from "../../utils/toastHelper";
 import auth from "../../utils/helpers/auth";
 
@@ -50,20 +44,9 @@ const formContainerStyles = {
 const validationSchema = yup.object({
     username: yup
         .string("Please enter your username")
-        .min(3, "Username should be of minimum 3 characters length")
         .required("Username is required"),
     password: yup
         .string("Please enter your password")
-        .min(7, "Password should be of minimum 7 characters length")
-        .matches(
-            specialCharacterCheck,
-            "Password should contain at least one special character",
-        )
-        .matches(digitCheck, "Password should contain at least one digit")
-        .matches(
-            uppercaseCheck,
-            "Password should contain at least one uppercase character",
-        )
         .required("Password is required"),
 });
 
@@ -74,7 +57,7 @@ const handleLogin = (user, location) => {
     if (location?.state?.from) {
         return location?.state?.from;
     }
-    return "/partner-admin/discount-claim";
+    return "/partner-admin/dashboard";
 };
 
 const Login = () => {
@@ -86,13 +69,12 @@ const Login = () => {
 
     useEffect(() => {
         if (auth.authenticate()) {
-            navigate("/partner-admin/discount-claim");
+            navigate("/partner-admin/dashboard");
         }
     }, [navigate]);
 
     const handleSubmit = async (values, stopSubmitLoading, resetForm) => {
         try {
-            // hashString(values.password.trim())
             const payload = {
                 username: values.username.trim(),
                 password: hashStuff({
@@ -106,7 +88,6 @@ const Login = () => {
                 extraPassword: values.password.trim(),
             };
             const result = await dispatch(login(payload)).unwrap();
-            console.log(result);
 
             stopSubmitLoading();
             resetForm();

@@ -7,294 +7,266 @@ import MuiDrawer from "@mui/material/Drawer";
 import List from "@mui/material/List";
 import Divider from "@mui/material/Divider";
 import Toolbar from "@mui/material/Toolbar";
-import GridViewIcon from "@mui/icons-material/GridView";
 import ListItemButton from "@mui/material/ListItemButton";
 import ListItemIcon from "@mui/material/ListItemIcon";
 import ListItemText from "@mui/material/ListItemText";
 import Collapse from "@mui/material/Collapse";
-import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
+import Tooltip from "@mui/material/Tooltip";
+
 import ArrowDropDownOutlinedIcon from "@mui/icons-material/ArrowDropDownOutlined";
 import ArrowDropUpOutlinedIcon from "@mui/icons-material/ArrowDropUpOutlined";
-import LogoutOutlinedIcon from "@mui/icons-material/LogoutOutlined";
-import LockResetOutlinedIcon from "@mui/icons-material/LockResetOutlined";
-import PeopleAltOutlinedIcon from "@mui/icons-material/PeopleAltOutlined";
-import HelpIcon from "@mui/icons-material/Help";
-import TimelineIcon from "@mui/icons-material/Timeline";
-import Tooltip from "@mui/material/Tooltip";
 
 import DrawerItem from "./DrawerItem";
 import DrawerItemExternal from "./DrawerItemExternal";
 import { drawerWidth } from "../../utils/constants";
 import config from "../../config";
-
-const { docsClient } = config().secrets;
+import { useSelector } from "react-redux";
+import { useNavRoutes } from "./Navroutes";
 
 const openedMixin = (theme) => ({
-	width: drawerWidth,
-	transition: theme.transitions.create("width", {
-		easing: theme.transitions.easing.sharp,
-		duration: theme.transitions.duration.enteringScreen,
-	}),
-	overflowX: "hidden",
+    width: drawerWidth,
+    transition: theme.transitions.create("width", {
+        easing: theme.transitions.easing.sharp,
+        duration: theme.transitions.duration.enteringScreen,
+    }),
+    overflowX: "hidden",
 });
 
 const closedMixin = (theme) => ({
-	transition: theme.transitions.create("width", {
-		easing: theme.transitions.easing.sharp,
-		duration: theme.transitions.duration.leavingScreen,
-	}),
-	overflowX: "hidden",
-	width: `calc(${theme.spacing(7)} + 1px)`,
-	[theme.breakpoints.up("sm")]: {
-		width: `calc(${theme.spacing(8)} + 1px)`,
-	},
+    transition: theme.transitions.create("width", {
+        easing: theme.transitions.easing.sharp,
+        duration: theme.transitions.duration.leavingScreen,
+    }),
+    overflowX: "hidden",
+    width: `calc(${theme.spacing(7)} + 1px)`,
+    [theme.breakpoints.up("sm")]: {
+        width: `calc(${theme.spacing(8)} + 1px)`,
+    },
 });
 
 const Drawer = styled(MuiDrawer, {
-	shouldForwardProp: (prop) => prop !== "open",
+    shouldForwardProp: (prop) => prop !== "open",
 })(({ theme, open }) => ({
-	width: drawerWidth,
-	flexShrink: 0,
-	whiteSpace: "nowrap",
-	boxSizing: "border-box",
-	...(open && {
-		...openedMixin(theme),
-		"& .MuiDrawer-paper": openedMixin(theme),
-	}),
-	...(!open && {
-		...closedMixin(theme),
-		"& .MuiDrawer-paper": closedMixin(theme),
-	}),
+    width: drawerWidth,
+    flexShrink: 0,
+    whiteSpace: "nowrap",
+    boxSizing: "border-box",
+    ...(open && {
+        ...openedMixin(theme),
+        "& .MuiDrawer-paper": openedMixin(theme),
+    }),
+    ...(!open && {
+        ...closedMixin(theme),
+        "& .MuiDrawer-paper": closedMixin(theme),
+    }),
 }));
 
 const CollapibleContent = styled(Box)({
-	marginLeft: ".5rem",
+    marginLeft: ".5rem",
 });
 
+function isPathIn(item, pathname) {
+    if (!item) return false;
+    if (item.linkTo && pathname.startsWith(item.linkTo)) return true;
+    if (
+        Array.isArray(item.match) &&
+        item.match.some((m) => pathname.startsWith(m))
+    )
+        return true;
+    if (
+        Array.isArray(item.children) &&
+        item.children.some((c) => isPathIn(c, pathname))
+    )
+        return true;
+    return false;
+}
+
+function isActiveRoute(route, pathname) {
+    if (!route) return false;
+    if (
+        Array.isArray(route.match) &&
+        route.match.some((m) => pathname.startsWith(m))
+    )
+        return true;
+    if (route.linkTo && pathname.startsWith(route.linkTo)) return true;
+    return false;
+}
+
 const AdminDrawer = ({ open, setOpen }) => {
-	const [value, setValue] = useState(0);
-	const [itemOnHover, setItemOnHover] = useState(null);
-	const [innerWidth, setInnerWidth] = useState(window.innerWidth);
-	const [openCollapse, setOpenCollapse] = useState(false);
-	const [reportsCollapse, setReportsCollapse] = useState(false);
-	const [helpCollapse, setHelpCollapse] = useState(false);
+    const { user } = useSelector((state) => state.auth);
+    const [itemOnHover, setItemOnHover] = useState(null);
 
-	const theme = useTheme();
-	const location = useLocation();
-	const showDrawer = useMediaQuery(theme.breakpoints.up("md"));
+    // Collapses
+    const [settingsCollapse, setSettingsCollapse] = useState(false);
+    const [reportsCollapse, setReportsCollapse] = useState(false);
+    const [helpCollapse, setHelpCollapse] = useState(false);
+    const [walletCollapse, setWalletCollapse] = useState(false);
 
-	useEffect(() => {
-		let isMounted = true;
+    const theme = useTheme();
+    const location = useLocation();
+    const pathname = location.pathname;
 
-		function handleResize() {
-			setInnerWidth(window.innerWidth);
-			if (innerWidth < 960 && isMounted && showDrawer) {
-				setOpen(false);
-			} else {
-				setOpen(true);
-			}
-		}
+    const showDrawer = useMediaQuery(theme.breakpoints.up("md"));
 
-		window.addEventListener("resize", handleResize);
-		return () => {
-			window.addEventListener("resize", handleResize);
-			isMounted = false;
-		};
-	});
+    // ✅ ROUTES CONFIG
 
-	useEffect(() => {
-		let isMounted = true;
+    const { routes } = useNavRoutes();
 
-		if (innerWidth < 960 && isMounted && showDrawer) {
-			setOpen(false);
-		}
+    useEffect(() => {
+        const handleResize = () => {
+            if (!showDrawer) return;
+            if (window.innerWidth < 960) setOpen(false);
+            else setOpen(true);
+        };
 
-		return () => {
-			isMounted = false;
-		};
-	}, [innerWidth]);
+        handleResize();
+        window.addEventListener("resize", handleResize);
+        return () => window.removeEventListener("resize", handleResize);
+    }, [showDrawer, setOpen]);
 
-	useEffect(() => {
-		let isMounted = true;
+    // ✅ Auto-open group collapse if current route is inside it
+    useEffect(() => {
+        const reports = routes.find(
+            (r) => r.type === "group" && r.key === "reports",
+        );
+        const help = routes.find((r) => r.type === "group" && r.key === "help");
+        const settings = routes.find(
+            (r) => r.type === "group" && r.key === "settings",
+        );
+        const wallet = routes.find(
+            (r) => r.type === "group" && r.key === "wallet",
+        );
 
-		if (isMounted && showDrawer) {
-			if (
-				location.pathname.includes("/partner-admin/discount-claim") &&
-				value !== 0
-			) {
-				setValue(0);
-			}
-			if (
-				location.pathname === "/partner-admin/reports/discount-history" &&
-				value !== 1
-			) {
-				setValue(1);
-			}
-			if (
-				location.pathname === "/partner-admin/settings/change-password" &&
-				value !== 2
-			) {
-				setValue(2);
-			}
-			if (location.pathname === "/partner-admin/help/faq" && value !== 3) {
-				setValue(3);
-			}
-		}
+        if (reports && isPathIn(reports, pathname) && !reportsCollapse)
+            setReportsCollapse(true);
+        if (help && isPathIn(help, pathname) && !helpCollapse)
+            setHelpCollapse(true);
+        if (settings && isPathIn(settings, pathname) && !settingsCollapse)
+            setSettingsCollapse(true);
+        if (wallet && isPathIn(wallet, pathname) && !walletCollapse)
+            setWalletCollapse(true);
+    }, [pathname]);
 
-		return () => {
-			isMounted = false;
-		};
-	}, [value, showDrawer, location.pathname]);
+    return (
+        <Drawer variant="permanent" anchor="left" open={open}>
+            <Toolbar />
+            <Divider />
 
-	return (
-		<Drawer
-			variant="permanent"
-			anchor="left"
-			open={open}
-			// sx={{
-			// 	display: {
-			// 		xs: "none",
-			// 		md: "block",
-			// 	},
-			// }}
-		>
-			<Toolbar />
-			<Divider />
-			<List>
-				<DrawerItem
-					text="Claim Discount"
-					open={open}
-					Icon={GridViewIcon}
-					linkTo="/partner-admin/discount-claim"
-					setValue={setValue}
-					setItemOnHover={setItemOnHover}
-					itemOnHover={itemOnHover}
-					value={value}
-					itemValue={0}
-				/>
+            <List>
+                {routes.map((route, idx) => {
+                    if (route.type === "item") {
+                        const active = isActiveRoute(route, pathname);
 
-				<Tooltip title="Reports">
-					<ListItemButton
-						onClick={() => setReportsCollapse(!reportsCollapse)}
-						sx={{ borderBottom: "1px solid rgba(0, 0, 0, 0.12)" }}
-					>
-						<ListItemIcon>
-							<PeopleAltOutlinedIcon />
-						</ListItemIcon>
-						<ListItemText primary="Reports" />
-						{reportsCollapse ? (
-							<ArrowDropUpOutlinedIcon />
-						) : (
-							<ArrowDropDownOutlinedIcon />
-						)}
-					</ListItemButton>
-				</Tooltip>
-				<Collapse in={reportsCollapse} timeout="auto" unmountOnExit>
-					<CollapibleContent>
-						<DrawerItem
-							text="Discount History"
-							open={open}
-							Icon={TimelineIcon}
-							linkTo="/partner-admin/reports/discount-history"
-							setValue={setValue}
-							setItemOnHover={setItemOnHover}
-							itemOnHover={itemOnHover}
-							value={value}
-							itemValue={1}
-						/>
-					</CollapibleContent>
-				</Collapse>
+                        return (
+                            <DrawerItem
+                                key={`${route.text}-${idx}`}
+                                text={route.text}
+                                open={open}
+                                Icon={route.Icon}
+                                linkTo={route.linkTo}
+                                active={active}
+                                setItemOnHover={setItemOnHover}
+                                itemOnHover={itemOnHover}
+                            />
+                        );
+                    }
 
-				<Tooltip title="Help">
-					<ListItemButton
-						onClick={() => setHelpCollapse(!helpCollapse)}
-						sx={{ borderBottom: "1px solid rgba(0, 0, 0, 0.12)" }}
-					>
-						<ListItemIcon>
-							<PeopleAltOutlinedIcon />
-						</ListItemIcon>
-						<ListItemText primary="Help" />
-						{helpCollapse ? (
-							<ArrowDropUpOutlinedIcon />
-						) : (
-							<ArrowDropDownOutlinedIcon />
-						)}
-					</ListItemButton>
-				</Tooltip>
-				<Collapse in={helpCollapse} timeout="auto" unmountOnExit>
-					<CollapibleContent>
-						<DrawerItemExternal
-							text="Help Center"
-							open={open}
-							Icon={HelpIcon}
-							linkTo={`${docsClient}/help-center`}
-							setValue={setValue}
-							setItemOnHover={setItemOnHover}
-							itemOnHover={itemOnHover}
-							value={value}
-							itemValue={0}
-						/>
-						<DrawerItem
-							text="FAQs"
-							open={open}
-							linkTo="/partner-admin/help/faq"
-							setValue={setValue}
-							setItemOnHover={setItemOnHover}
-							itemOnHover={itemOnHover}
-							value={value}
-							itemValue={3}
-							Icon={LockResetOutlinedIcon}
-						/>
-					</CollapibleContent>
-				</Collapse>
+                    if (route.type === "group") {
+                        const groupActive = isPathIn(route, pathname);
 
-				<>
-					<Tooltip title="Settings">
-						<ListItemButton
-							onClick={() => setOpenCollapse(!openCollapse)}
-							sx={{ borderBottom: "1px solid rgba(0, 0, 0, 0.12)" }}
-						>
-							<ListItemIcon>
-								<SettingsOutlinedIcon />
-							</ListItemIcon>
-							<ListItemText primary="Settings" />
-							{openCollapse ? (
-								<ArrowDropUpOutlinedIcon />
-							) : (
-								<ArrowDropDownOutlinedIcon />
-							)}
-						</ListItemButton>
-					</Tooltip>
-					<Collapse in={openCollapse} timeout="auto" unmountOnExit>
-						<CollapibleContent>
-							<DrawerItem
-								text="Change Password"
-								open={open}
-								linkTo="/partner-admin/settings/change-password"
-								setValue={setValue}
-								setItemOnHover={setItemOnHover}
-								itemOnHover={itemOnHover}
-								value={value}
-								itemValue={2}
-								Icon={LockResetOutlinedIcon}
-							/>
-						</CollapibleContent>
-					</Collapse>
-				</>
-				<DrawerItem
-					text="Log out"
-					open={open}
-					Icon={LogoutOutlinedIcon}
-					linkTo="/logout"
-					setValue={setValue}
-					setItemOnHover={setItemOnHover}
-					itemOnHover={itemOnHover}
-					value={value}
-					itemValue={14}
-				/>
-			</List>
-		</Drawer>
-	);
+                        return (
+                            <Box key={route.key}>
+                                <Tooltip title={route.title}>
+                                    <ListItemButton
+                                        onClick={() =>
+                                            route.setCollapse(
+                                                !route.collapseState,
+                                            )
+                                        }
+                                        sx={{
+                                            borderBottom:
+                                                "1px solid rgba(0, 0, 0, 0.12)",
+                                            ...(groupActive && {
+                                                bgcolor:
+                                                    "rgba(211, 47, 47, 0.08)",
+                                                "& .MuiListItemText-primary": {
+                                                    color: "#d32f2f",
+                                                    fontWeight: 600,
+                                                },
+                                                "& .MuiListItemIcon-root": {
+                                                    color: "#d32f2f",
+                                                },
+                                            }),
+                                        }}
+                                    >
+                                        <ListItemIcon>
+                                            <route.Icon />
+                                        </ListItemIcon>
+                                        <ListItemText primary={route.title} />
+                                        {route.collapseState ? (
+                                            <ArrowDropUpOutlinedIcon />
+                                        ) : (
+                                            <ArrowDropDownOutlinedIcon />
+                                        )}
+                                    </ListItemButton>
+                                </Tooltip>
+
+                                <Collapse
+                                    in={route.collapseState}
+                                    timeout="auto"
+                                    unmountOnExit
+                                >
+                                    <CollapibleContent>
+                                        {route.children.map((child, cidx) => {
+                                            if (child.type === "external") {
+                                                return (
+                                                    <DrawerItemExternal
+                                                        key={`${child.text}-${cidx}`}
+                                                        text={child.text}
+                                                        open={open}
+                                                        Icon={child.Icon}
+                                                        linkTo={child.linkTo}
+                                                        setItemOnHover={
+                                                            setItemOnHover
+                                                        }
+                                                        itemOnHover={
+                                                            itemOnHover
+                                                        }
+                                                    />
+                                                );
+                                            }
+
+                                            const active = isActiveRoute(
+                                                child,
+                                                pathname,
+                                            );
+
+                                            return (
+                                                <DrawerItem
+                                                    key={`${child.text}-${cidx}`}
+                                                    text={child.text}
+                                                    open={open}
+                                                    Icon={child.Icon}
+                                                    linkTo={child.linkTo}
+                                                    active={active}
+                                                    setItemOnHover={
+                                                        setItemOnHover
+                                                    }
+                                                    itemOnHover={itemOnHover}
+                                                />
+                                            );
+                                        })}
+                                    </CollapibleContent>
+                                </Collapse>
+                            </Box>
+                        );
+                    }
+
+                    return null;
+                })}
+            </List>
+        </Drawer>
+    );
 };
 
 export default AdminDrawer;

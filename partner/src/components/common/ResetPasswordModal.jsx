@@ -37,7 +37,6 @@ const ResetPasswordModal = ({
 	const validationSchema = yup.object({
 		newPassword: yup
 			.string("Please enter your password")
-			.min(7, "Password should be of minimum 7 characters length")
 			.matches(
 				specialCharacterCheck,
 				"Password should contain at least one special character"
@@ -50,7 +49,6 @@ const ResetPasswordModal = ({
 			.required("Password is required"),
 		confirmPassword: yup
 			.string("Please confirm your password")
-			.min(7, "Password should be of minimum 7 characters length")
 			.matches(
 				specialCharacterCheck,
 				"Password should contain at least one special character"

@@ -15,18 +15,29 @@ const bizFrom = "SMARTDEALS";
 
 const region = { short_name: "NG", region: "NG" };
 
-const defaultParams = {
-    region: region?.region || region?.short_name,
-    bizFrom,
-    accountType: role,
-    deviceType: "WEB",
-};
+// const defaultParams = {
+//     region: region?.region || region?.short_name,
+//     bizFrom,
+//     accountType: role,
+//     deviceType: "WEB",
+// };
 
-const defaultData = {
-    region: region?.region || region?.short_name,
-    bizFrom,
-    accountType: role,
-    deviceType: "WEB",
+// const defaultData = {
+//     region: region?.region || region?.short_name,
+//     bizFrom,
+//     accountType: role,
+//     deviceType: "WEB",
+// };
+
+const buildExtraParams = () => {
+    const user = JSON.parse(localStorage.getItem("user"));
+    return {
+        username: user?.username,
+        region: region?.region || "NG",
+        deviceType: "WEB",
+        accountType: user?.accountType,
+        bizFrom: "SMARTDEALS",
+    };
 };
 
 const mergeObjects = (obj1, obj2) => {
@@ -49,13 +60,13 @@ const requestHandler = (request) => {
 
     if (request.method === "get") {
         // merge default params with request params
-        const mergeParams = mergeObjects(defaultParams, request.params);
+        const mergeParams = mergeObjects(buildExtraParams(), request.params);
         request.params = {
             payload: encryption(mergeParams),
         };
     } else if (request.method === "post") {
         // merge default data with request data
-        const mergedData = mergeObjects(defaultData, request.data);
+        const mergedData = mergeObjects(buildExtraParams(), request.data);
         // console.log({ mergedData });
 
         request.data = encryption(mergedData);
@@ -69,7 +80,7 @@ const requestHandler = (request) => {
 const responseHandler = (response) => {
     if (response?.status === 403) {
         localStorage.clear();
-        window.location = "/";
+        window.location = "/partner/login";
     }
     let reponseData;
     try {
@@ -83,14 +94,14 @@ const responseHandler = (response) => {
 const errorHandler = (error) => {
     if (error.response?.status === 403) {
         localStorage.clear();
-        window.location = "/";
+        window.location = "/partner/login";
     }
     if (error.response?.data) {
         const decryptedData = decryption(error.response.data);
-        console.log(decryptedData);
+        // console.log(decryptedData);
         if (decryptedData?.message?.toLowerCase() === "invalid credentials") {
             localStorage.clear();
-            window.location = "/";
+            window.location = "/partner/login";
         }
         // eslint-disable-next-line no-param-reassign
         error.response.data = decryptedData;
